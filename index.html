@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Duck Survival 3D - FPS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #000;
+            overflow: hidden;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            cursor: crosshair;
+        }
+
+        canvas {
+            display: block;
+        }
+
+        #ui {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #fff;
+            font-size: 16px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 24px;
+            border-radius: 12px;
+            backdrop-filter: blur(6px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            pointer-events: none;
+            display: flex;
+            gap: 25px;
+            z-index: 10;
+            text-align: center;
+            flex-wrap: wrap;
+            justify-content: center;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        #ui span {
+            color: #ffd54f;
+            font-weight: bold;
+        }
+
+        #ui .vida-cor {
+            color: #4fc3f7;
+        }
+
+        #ui .onda-cor {
+            color: #ffd54f;
+        }
+
+        #ui .dano-cor {
+            color: #ff8a65;
+        }
+
+        #ui .patos-cor {
+            color: #81c784;
+        }
+
+        #ui-chefe {
+            position: absolute;
+            top: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #ff6f00;
+            font-size: 22px;
+            font-weight: bold;
+            text-shadow: 0 0 30px rgba(255, 111, 0, 0.5);
+            z-index: 10;
+            text-align: center;
+            display: none;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 24px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 111, 0, 0.3);
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        #ui-arma {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: rgba(255, 255, 255, 0.4);
+            font-size: 13px;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            backdrop-filter: blur(4px);
+            z-index: 10;
+            letter-spacing: 0.3px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            pointer-events: none;
+        }
+
+        #menuEscolha {
+            display: none;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(8px);
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 20;
+            color: white;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        #menuEscolha h1 {
+            font-size: 34px;
+            color: #ffd54f;
+            margin-bottom: 6px;
+        }
+
+        #menuEscolha .sub {
+            font-size: 17px;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        #opcoes {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 750px;
+        }
+
+        .opcao {
+            background: rgba(255, 255, 255, 0.04);
+            border: 2px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 18px 20px;
+            width: 180px;
+            text-align: center;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+
+        .opcao:hover {
+            background: rgba(255, 255, 255, 0.10);
+            border-color: #ffd54f;
+            transform: scale(1.04);
+        }
+
+        .opcao .icone {
+            font-size: 42px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .opcao .nome {
+            font-size: 18px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .opcao .desc {
+            font-size: 13px;
+            color: #ccc;
+        }
+
+        .opcao .tecla {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.08);
+            padding: 2px 12px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-top: 8px;
+            color: #ffd54f;
+            font-weight: 600;
+        }
+
+        #menuInicial {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(ellipse at center, #0a1a0a, #050a05);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            z-index: 30;
+            color: white;
+            text-align: center;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        #menuInicial h1 {
+            font-size: 64px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffd54f, #ff8a65);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        #menuInicial .subtitle {
+            font-size: 20px;
+            color: #aaa;
+            margin-bottom: 40px;
+        }
+
+        #menuInicial .botoes {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        #menuInicial .btn {
+            background: rgba(255, 255, 255, 0.06);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            padding: 14px 40px;
+            border-radius: 40px;
+            font-size: 20px;
+            font-weight: 600;
+            color: #fff;
+            cursor: pointer;
+            transition: 0.3s;
+            min-width: 160px;
+        }
+
+        #menuInicial .btn:hover {
+            background: #ffd54f;
+            color: #0a0a12;
+            border-color: #ffd54f;
+            transform: scale(1.05);
+        }
+
+        #menuInicial .btn.secundario {
+            background: transparent;
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        #menuInicial .btn.secundario:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: #fff;
+            color: #fff;
+        }
+
+        #menuInicial .instrucoes {
+            margin-top: 30px;
+            color: #666;
+            font-size: 14px;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+
+        #menuInicial .instrucoes span {
+            color: #ffd54f;
+        }
+
+        #controleMusica {
+            position: absolute;
+            bottom: 70px;
+            right: 20px;
+            z-index: 15;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 8px 14px;
+            border-radius: 30px;
+            color: #fff;
+            cursor: pointer;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 16px;
+            transition: 0.2s;
+            pointer-events: auto;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        #controleMusica:hover {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #ffd54f;
+        }
+
+        #controleMusica .status {
+            font-weight: bold;
+        }
+
+        #crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            pointer-events: none;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 28px;
+            text-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        @media (max-width: 700px) {
+            #ui {
+                font-size: 12px;
+                gap: 12px;
+                padding: 8px 16px;
+                top: 10px;
+            }
+
+            #menuInicial h1 {
+                font-size: 40px;
+            }
+
+            #menuInicial .btn {
+                padding: 12px 28px;
+                font-size: 17px;
+                min-width: 130px;
+            }
+
+            .opcao {
+                width: 140px;
+                padding: 14px 12px;
+            }
+
+            .opcao .icone {
+                font-size: 32px;
+            }
+
+            #ui-chefe {
+                font-size: 16px;
+                top: 70px;
+            }
+
+            #crosshair {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="ui">
+        <div>🌊 Onda <span class="onda-cor" id="ondaDisplay">1</span></div>
+        <div>🦆 <span class="patos-cor" id="restanteDisplay">0</span> patos</div>
+        <div>⚔️ Dano <span class="dano-cor" id="danoDisplay">8</span></div>
+        <div>💙 <span class="vida-cor" id="vidaDisplay">100</span></div>
+        <div id="estilosDisplay">🎯 Normal</div>
+    </div>
+
+    <div id="ui-chefe">👑 PATÃO CHEFE APARECEU!</div>
+
+    <div id="crosshair">✚</div>
+
+    <div id="ui-arma">🦆 Clique/Espaço atirar | WASD mover | Mouse olhar</div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div id="controleMusica" title="Clique para ligar/desligar a música">
+        <span>🎵</span>
+        <span class="status" id="statusMusica">▶</span>
+    </div>
+
+    <audio id="musica" loop>
+        <source src="Dead_Center.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="menuEscolha">
+        <h1>⬆️ ESCOLHA SEU UPGRADE</h1>
+        <div class="sub">Selecione uma das 3 opções (teclas 1, 2 ou 3)</div>
+        <div id="opcoes"></div>
+    </div>
+
+    <div id="menuInicial">
+        <h1>🦆 DUCK SURVIVAL 3D</h1>
+        <div class="subtitle">Caçe patos. Evolua. Sobreviva.</div>
+        <div class="botoes">
+            <button class="btn" id="btnIniciar">▶ INICIAR</button>
+            <button class="btn secundario" id="btnInstrucoes">📖 INSTRUÇÕES</button>
+        </div>
+        <div class="instrucoes" id="instrucoesText">
+            <span>WASD</span> mover · <span>Mouse</span> olhar · <span>Clique/Espaço</span> atirar<br>
+            Elimine todos os patos para avançar de onda<br>
+            Escolha um <span>upgrade</span> a cada onda para ficar mais forte!<br>
+            ⚠️ A cada 8 ondas, um <span style="color:#ff6f00;">PATÃO CHEFE</span> aparece!
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        // ============================================================
+        //  THREE.JS SETUP - OTIMIZADO
+        // ============================================================
+        const canvas = document.getElementById('gameCanvas');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.Fog(0x0a1a0a, 30, 80);
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 100);
+        camera.position.set(0, 1.7, 0);
+        camera.rotation.order = 'YXZ';
+
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+        // ============================================================
+        //  LUZES E CENA
+        // ============================================================
+        const ambientLight = new THREE.AmbientLight(0x445566, 0.5);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffeedd, 1.0);
+        dirLight.position.set(10, 20, 5);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 1024;
+        dirLight.shadow.mapSize.height = 1024;
+        dirLight.shadow.camera.near = 0.5;
+        dirLight.shadow.camera.far = 50;
+        dirLight.shadow.camera.left = -30;
+        dirLight.shadow.camera.right = 30;
+        dirLight.shadow.camera.top = 30;
+        dirLight.shadow.camera.bottom = -30;
+        scene.add(dirLight);
+
+        const hemiLight = new THREE.HemisphereLight(0x445566, 0x221122, 0.4);
+        scene.add(hemiLight);
+
+        // Chão - grama
+        const groundGeo = new THREE.PlaneGeometry(80, 80);
+        const groundMat = new THREE.MeshStandardMaterial({
+            color: 0x1a3a1a,
+            roughness: 0.9,
+            metalness: 0.0,
+            emissive: 0x0a1a0a,
+            emissiveIntensity: 0.2
+        });
+        const ground = new THREE.Mesh(groundGeo, groundMat);
+        ground.rotation.x = -Math.PI / 2;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // Grade do chão
+        const gridHelper = new THREE.GridHelper(80, 30, 0x2a5a2a, 0x1a3a1a);
+        gridHelper.position.y = 0.05;
+        scene.add(gridHelper);
+
+        // Árvores decorativas (otimizadas)
+        function criarArvore(x, z) {
+            const group = new THREE.Group();
+            const troncoGeo = new THREE.CylinderGeometry(0.05, 0.08, 0.4, 4);
+            const troncoMat = new THREE.MeshStandardMaterial({ color: 0x5a3a2a, roughness: 0.9 });
+            const tronco = new THREE.Mesh(troncoGeo, troncoMat);
+            tronco.position.y = 0.2;
+            group.add(tronco);
+
+            const copaGeo = new THREE.SphereGeometry(0.25, 5, 5);
+            const copaMat = new THREE.MeshStandardMaterial({ color: 0x2a6a2a, roughness: 0.8 });
+            const copa = new THREE.Mesh(copaGeo, copaMat);
+            copa.position.y = 0.5;
+            group.add(copa);
+
+            group.position.set(x, 0, z);
+            scene.add(group);
+        }
+
+        // Adiciona algumas árvores
+        for (let i = 0; i < 30; i++) {
+            const ang = Math.random() * Math.PI * 2;
+            const dist = 10 + Math.random() * 25;
+            criarArvore(Math.cos(ang) * dist, Math.sin(ang) * dist);
+        }
+
+        // ============================================================
+        //  VARIAVEIS DO JOGO
+        // ============================================================
+        const ui = {
+            onda: document.getElementById('ondaDisplay'),
+            restante: document.getElementById('restanteDisplay'),
+            dano: document.getElementById('danoDisplay'),
+            vida: document.getElementById('vidaDisplay'),
+            estilos: document.getElementById('estilosDisplay')
+        };
+        const uiChefe = document.getElementById('ui-chefe');
+        const menuEscolhaDiv = document.getElementById('menuEscolha');
+        const opcoesDiv = document.getElementById('opcoes');
+        const menuInicialDiv = document.getElementById('menuInicial');
+        const btnIniciar = document.getElementById('btnIniciar');
+        const btnInstrucoes = document.getElementById('btnInstrucoes');
+
+        const audio = document.getElementById('musica');
+        const controleMusica = document.getElementById('controleMusica');
+        const statusMusica = document.getElementById('statusMusica');
+
+        let musicaTocando = false;
+        controleMusica.addEventListener('click', () => {
+            if (musicaTocando) { audio.pause(); statusMusica.textContent = '▶'; musicaTocando = false; }
+            else { audio.play().catch(() => { }); statusMusica.textContent = '⏸'; musicaTocando = true; }
+        });
+
+        let jogoIniciado = false;
+        let gameOver = false;
+        let escolhaAtiva = false;
+
+        // ============================================================
+        //  JOGADOR - ALCANCE AUMENTADO
+        // ============================================================
+        const JOGADOR = {
+            x: 0, z: 0,
+            altura: 1.7,
+            vida: 100,
+            vidaMax: 100,
+            dano: 8,
+            cadencia: 6,
+            velocidade: 5,
+            escudo: false,
+            alcance: 50, // ALCANCE AUMENTADO
+            estilosAtivos: [],
+            tiroEstilo: { nome: 'Normal', tipo: 'normal', quantidade: 1, anguloEspalhamento: 0, perfurante: false, explosivo: false, danoExtra: 0, cor: '#ffd54f' }
+        };
+
+        let patos = []; // Renomeado de zumbis para patos
+        let tiros = [];
+        let particulas = [];
+        let projeteisChefe = [];
+        let ondaAtual = 1;
+        let patosRestantes = 0;
+        let entreOndas = false;
+        let tempoEntreOndas = 0;
+        const INTERVALO_ENTRE_ONDAS = 1.5;
+        let tempoJogo = 0;
+        let dificuldadeExtra = 0;
+        let patosDerrotados = 0;
+        let cooldownTiro = 0;
+        let chefeAtivo = false;
+        let chefeSpawnado = false;
+
+        // Movimento
+        let teclas = { w: false, a: false, s: false, d: false, espaco: false };
+        let pitch = 0, yaw = 0;
+        let mouseLocked = false;
+
+        // Pool de objetos para otimização
+        let poolPatos = [];
+
+        // ============================================================
+        //  SISTEMA DE ARMA 3D - OTIMIZADO
+        // ============================================================
+        let armaGroup = new THREE.Group();
+        let armaMao;
+
+        function criarArma() {
+            if (armaGroup.parent) scene.remove(armaGroup);
+            armaGroup = new THREE.Group();
+
+            // Corpo da arma (escopeta de caça)
+            const corpoMat = new THREE.MeshStandardMaterial({ color: 0x3a2a1a, metalness: 0.3, roughness: 0.7 });
+            const metalMat = new THREE.MeshStandardMaterial({ color: 0x444444, metalness: 0.8, roughness: 0.3 });
+
+            // Cabo
+            const cabo = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.08), corpoMat);
+            cabo.position.set(0, -0.06, 0.08);
+            armaGroup.add(cabo);
+
+            // Corpo principal
+            const corpo = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.12, 0.3), metalMat);
+            corpo.position.set(0, 0, -0.05);
+            armaGroup.add(corpo);
+
+            // Cano (mais longo para escopeta)
+            const cano = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.025, 0.35, 6), metalMat);
+            cano.rotation.x = Math.PI / 2;
+            cano.position.set(0, 0.04, -0.25);
+            armaGroup.add(cano);
+
+            // Cano superior
+            const cano2 = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.02, 0.3, 6), metalMat);
+            cano2.rotation.x = Math.PI / 2;
+            cano2.position.set(0, 0.08, -0.22);
+            armaGroup.add(cano2);
+
+            // Gatilho
+            const gatilho = new THREE.Mesh(new THREE.BoxGeometry(0.015, 0.04, 0.015), metalMat);
+            gatilho.position.set(0, -0.06, 0);
+            armaGroup.add(gatilho);
+
+            // Mão
+            const maoMat = new THREE.MeshStandardMaterial({ color: 0xd4a574, roughness: 0.8 });
+            const mao = new THREE.Mesh(new THREE.SphereGeometry(0.05, 6, 6), maoMat);
+            mao.position.set(0, -0.02, 0.12);
+            mao.scale.set(1, 1.2, 0.8);
+            armaGroup.add(mao);
+
+            armaGroup.position.set(0.3, -0.2, -0.5);
+            armaGroup.rotation.set(0, 0.1, -0.1);
+
+            scene.add(armaGroup);
+            return armaGroup;
+        }
+
+        criarArma();
+
+        // ============================================================
+        //  CRIAÇÃO DE PATOS 3D - OTIMIZADO
+        // ============================================================
+        function criarPato3D(tipo, x, z, raio, cor) {
+            const group = new THREE.Group();
+
+            // Corpo (forma de pato - oval)
+            const bodyMat = new THREE.MeshStandardMaterial({ color: cor, roughness: 0.7, emissive: cor, emissiveIntensity: 0.05 });
+            const bodyGeo = new THREE.SphereGeometry(raio * 0.7, 6, 6);
+            const body = new THREE.Mesh(bodyGeo, bodyMat);
+            body.scale.set(1.2, 0.8, 0.9);
+            body.position.y = raio * 0.5;
+            body.castShadow = true;
+            group.add(body);
+
+            // Cabeça
+            const headMat = new THREE.MeshStandardMaterial({ color: cor, roughness: 0.6, emissive: cor, emissiveIntensity: 0.08 });
+            const head = new THREE.Mesh(new THREE.SphereGeometry(raio * 0.4, 6, 6), headMat);
+            head.position.set(0, raio * 1.0, raio * 0.5);
+            head.castShadow = true;
+            group.add(head);
+
+            // Bico (laranja)
+            const beakMat = new THREE.MeshStandardMaterial({ color: 0xff8c00, roughness: 0.6 });
+            const beak = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.08, 4), beakMat);
+            beak.rotation.x = 0.3;
+            beak.position.set(0, raio * 0.95, raio * 0.75);
+            group.add(beak);
+
+            // Olhos
+            const eyeMat = new THREE.MeshStandardMaterial({ color: 0x000000 });
+            for (let lado of [-1, 1]) {
+                const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 5, 5), eyeMat);
+                eye.position.set(lado * raio * 0.2, raio * 1.05, raio * 0.6);
+                group.add(eye);
+                // Brilho do olho
+                const highlight = new THREE.Mesh(new THREE.SphereGeometry(0.01, 4, 4),
+                    new THREE.MeshBasicMaterial({ color: 0xffffff }));
+                highlight.position.set(lado * raio * 0.22, raio * 1.07, raio * 0.65);
+                group.add(highlight);
+            }
+
+            // Asas
+            const wingMat = new THREE.MeshStandardMaterial({ color: cor, roughness: 0.8 });
+            for (let lado of [-1, 1]) {
+                const wing = new THREE.Mesh(new THREE.SphereGeometry(raio * 0.3, 5, 5), wingMat);
+                wing.scale.set(0.3, 0.2, 0.8);
+                wing.position.set(lado * raio * 0.6, raio * 0.5, 0);
+                wing.castShadow = true;
+                group.add(wing);
+            }
+
+            // Para chefes: coroa e aura
+            if (tipo === 'CHEFE') {
+                const crownMat = new THREE.MeshStandardMaterial({ color: 0xffd700, emissive: 0xffd700, emissiveIntensity: 0.2, metalness: 0.8, roughness: 0.2 });
+                const crown = new THREE.Mesh(new THREE.CylinderGeometry(raio * 0.4, raio * 0.3, raio * 0.15, 6), crownMat);
+                crown.position.y = raio * 1.4;
+                crown.castShadow = true;
+                group.add(crown);
+                for (let i = 0; i < 5; i++) {
+                    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.08, 4), crownMat);
+                    const angle = (i / 5) * Math.PI * 2;
+                    spike.position.set(Math.cos(angle) * raio * 0.35, raio * 1.5, Math.sin(angle) * raio * 0.35);
+                    spike.rotation.x = Math.PI / 2;
+                    spike.rotation.z = angle;
+                    group.add(spike);
+                }
+                // Aura do chefe
+                const auraMat = new THREE.MeshBasicMaterial({ color: 0xff6f00, transparent: true, opacity: 0.12 });
+                const aura = new THREE.Mesh(new THREE.SphereGeometry(raio * 1.3, 8, 8), auraMat);
+                aura.position.y = raio * 0.6;
+                group.add(aura);
+                group.userData.aura = aura;
+            }
+
+            group.position.set(x, 0, z);
+            group.userData.tipo = tipo;
+            group.userData.raio = raio;
+            group.userData.altura = raio * 1.2;
+            group.userData.vida = 10;
+            group.userData.vidaMax = 10;
+            group.userData.velocidade = 1.5;
+            group.userData.dano = 6;
+            group.userData.explosivo = false;
+            group.userData.chefe = (tipo === 'CHEFE');
+            group.userData.fase = Math.random() * Math.PI * 2;
+            group.userData.pulso = 0;
+            group.userData.carregandoCarga = false;
+            group.userData.cargaDir = { x: 0, z: 0 };
+            group.userData.cargaTempo = 0;
+            group.userData.cargaVelocidade = 10;
+            group.userData.ataqueCooldown = 0;
+            group.userData.ondaCooldown = 0;
+            group.userData.projetilCooldown = 0;
+
+            scene.add(group);
+            return group;
+        }
+
+        // ============================================================
+        //  SPAWN DE PATOS
+        // ============================================================
+        const TIPOS_PATO = {
+            NORMAL: { cor: 0x4a7a3a, raio: 0.25, velocidade: 1.8, vidaBase: 5, dano: 6 },
+            RAPIDO: { cor: 0xf9a825, raio: 0.2, velocidade: 3.5, vidaBase: 3, dano: 5 },
+            TANQUE: { cor: 0x5d4037, raio: 0.4, velocidade: 1.0, vidaBase: 14, dano: 10 },
+            EXPLOSIVO: { cor: 0xd32f2f, raio: 0.3, velocidade: 1.3, vidaBase: 5, dano: 8 },
+            CHEFE: { cor: 0x8d6e3a, raio: 0.7, velocidade: 0.9, vidaBase: 100, dano: 18 }
+        };
+
+        function spawnarPato(tipo, multVida, velExtra) {
+            const base = TIPOS_PATO[tipo];
+            const vida = base.vidaBase * multVida;
+            const vel = Math.max(0.4, base.velocidade + velExtra + randomEntre(-0.2, 0.2));
+
+            let x, z;
+            const ang = Math.random() * Math.PI * 2;
+            const dist = 15 + Math.random() * 25; // Maior distância de spawn
+            x = Math.cos(ang) * dist;
+            z = Math.sin(ang) * dist;
+
+            const pato = criarPato3D(tipo, x, z, base.raio, base.cor);
+            pato.userData.vida = vida;
+            pato.userData.vidaMax = vida;
+            pato.userData.velocidade = vel;
+            pato.userData.dano = base.dano;
+            pato.userData.explosivo = (tipo === 'EXPLOSIVO');
+            pato.userData.chefe = (tipo === 'CHEFE');
+            if (tipo === 'CHEFE') {
+                pato.userData.dano = 18 + Math.floor(ondaAtual / 3);
+            }
+            patos.push(pato);
+            return pato;
+        }
+
+        function spawnarChefe(onda) {
+            const multVida = 1 + (onda - 1) * 0.4 + dificuldadeExtra * 0.15;
+            const velExtra = dificuldadeExtra * 0.1 + 0.3;
+            const base = TIPOS_PATO.CHEFE;
+            const vida = base.vidaBase * multVida;
+            const vel = Math.max(0.5, base.velocidade + velExtra + randomEntre(-0.1, 0.1));
+
+            let x, z;
+            const ang = Math.random() * Math.PI * 2;
+            const dist = 12 + Math.random() * 18;
+            x = Math.cos(ang) * dist;
+            z = Math.sin(ang) * dist;
+
+            const chefe = criarPato3D('CHEFE', x, z, base.raio, base.cor);
+            chefe.userData.vida = vida;
+            chefe.userData.vidaMax = vida;
+            chefe.userData.velocidade = vel;
+            chefe.userData.dano = 18 + Math.floor(onda / 3);
+            chefe.userData.chefe = true;
+            chefe.userData.ataqueCooldown = 1.5 + Math.random() * 1;
+            chefe.userData.ondaCooldown = 0;
+            chefe.userData.projetilCooldown = 0;
+            chefe.userData.carregandoCarga = false;
+            chefe.userData.cargaVelocidade = 10 + Math.floor(onda / 5);
+
+            patos.push(chefe);
+            chefeAtivo = true;
+            chefeSpawnado = true;
+            uiChefe.style.display = 'block';
+            uiChefe.textContent = '👑 PATÃO CHEFE APARECEU!';
+            setTimeout(() => {
+                if (!gameOver) { uiChefe.style.display = 'none'; }
+            }, 3000);
+            return chefe;
+        }
+
+        function randomEntre(min, max) { return Math.random() * (max - min) + min; }
+        function distancia(ax, az, bx, bz) { return Math.hypot(ax - bx, az - bz); }
+        function angulo(ax, az, bx, bz) { return Math.atan2(bz - az, bx - ax); }
+        function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+        // ============================================================
+        //  ONDAS
+        // ============================================================
+        function iniciarOnda(num) {
+            const extra = Math.floor(dificuldadeExtra / 2) + Math.floor(num / 2) + Math.floor(num / 5) * 2;
+            const qtdBase = 5 + (num - 1) * 3 + extra;
+            const qtd = Math.min(50, qtdBase);
+
+            const multVida = 1 + (num - 1) * 0.35 + dificuldadeExtra * 0.08 + Math.floor(num / 4) * 0.15;
+            const velExtra = dificuldadeExtra * 0.1 + Math.floor(num / 6) * 0.08;
+
+            patosRestantes = qtd;
+
+            const tipos = ['NORMAL'];
+            if (num >= 2) tipos.push('RAPIDO');
+            if (num >= 3) tipos.push('TANQUE');
+            if (num >= 4) tipos.push('EXPLOSIVO');
+            if (num >= 5) { tipos.push('RAPIDO'); tipos.push('RAPIDO'); }
+            if (num >= 6) { tipos.push('TANQUE'); tipos.push('EXPLOSIVO'); }
+            if (num >= 8) { tipos.push('EXPLOSIVO'); tipos.push('RAPIDO'); tipos.push('TANQUE'); }
+            if (num >= 12) { tipos.push('EXPLOSIVO'); tipos.push('TANQUE'); tipos.push('RAPIDO'); tipos.push('RAPIDO'); }
+
+            for (let i = 0; i < qtd; i++) {
+                const t = tipos[Math.floor(Math.random() * tipos.length)];
+                spawnarPato(t, multVida, velExtra);
+            }
+
+            if (num % 8 === 0 && num > 0) {
+                spawnarChefe(num);
+                patosRestantes += 1;
+                if (num >= 16 && Math.random() < 0.4) {
+                    spawnarChefe(num);
+                    patosRestantes += 1;
+                }
+            } else {
+                chefeAtivo = false;
+                chefeSpawnado = false;
+                uiChefe.style.display = 'none';
+            }
+
+            ui.onda.textContent = num;
+            ui.restante.textContent = patosRestantes;
+            entreOndas = false;
+        }
+
+        // ============================================================
+        //  SISTEMA DE UPGRADES
+        // ============================================================
+        const POOL_UPGRADES = [
+            { nome: 'Tiro Duplo', icone: '🔫🔫', desc: '+1 projétil', raro: false, aplicar: () => { JOGADOR.estilosAtivos.push({ nome: 'Duplo', tipo: 'normal', quantidade: 2, anguloEspalhamento: 0.1 }); atualizarEstilos(); } },
+            { nome: 'Tiro Triplo', icone: '🔫🔫🔫', desc: '+2 projéteis', raro: false, aplicar: () => { JOGADOR.estilosAtivos.push({ nome: 'Triplo', tipo: 'normal', quantidade: 3, anguloEspalhamento: 0.2 }); atualizarEstilos(); } },
+            { nome: 'Tiro Explosivo', icone: '💥', desc: 'Explode ao atingir', raro: true, aplicar: () => { JOGADOR.estilosAtivos.push({ nome: 'Explosivo', tipo: 'explosivo', quantidade: 1, explosivo: true }); JOGADOR.dano += 3; ui.dano.textContent = Math.round(JOGADOR.dano * 10) / 10; atualizarEstilos(); } },
+            { nome: 'Tiro Perfurante', icone: '🗡️', desc: 'Atravessa patos', raro: true, aplicar: () => { JOGADOR.estilosAtivos.push({ nome: 'Perfurante', tipo: 'perfurante', perfurante: true }); JOGADOR.dano = Math.max(1, JOGADOR.dano * 0.85); ui.dano.textContent = Math.round(JOGADOR.dano * 10) / 10; atualizarEstilos(); } },
+            { nome: 'Rajada Rápida', icone: '🔫💨', desc: 'Rajada de 3 tiros', raro: false, aplicar: () => { JOGADOR.estilosAtivos.push({ nome: 'Rajada', tipo: 'rajada', quantidade: 3, rajadaCount: 3 }); atualizarEstilos(); } },
+            { nome: 'Dano +5', icone: '💪', desc: 'Aumenta dano em 5', raro: false, aplicar: () => { JOGADOR.dano += 5; ui.dano.textContent = Math.round(JOGADOR.dano * 10) / 10; } },
+            { nome: 'Cadência Turbo', icone: '⚡', desc: 'Atira mais rápido', raro: false, aplicar: () => { JOGADOR.cadencia = Math.max(2, JOGADOR.cadencia - 2); } },
+            { nome: 'Velocidade +1', icone: '🏃', desc: 'Aumenta velocidade', raro: false, aplicar: () => { JOGADOR.velocidade += 1; } },
+            { nome: 'Vida +25', icone: '❤️', desc: 'Vida máxima +25', raro: false, aplicar: () => { JOGADOR.vidaMax += 25; JOGADOR.vida = Math.min(JOGADOR.vida + 25, JOGADOR.vidaMax); ui.vida.textContent = Math.round(JOGADOR.vida); } },
+            { nome: 'Escudo', icone: '🛡️', desc: 'Bloqueia 1 hit', raro: false, aplicar: () => { JOGADOR.escudo = true; } },
+            { nome: 'Cura Total', icone: '💚', desc: 'Recupera toda vida', raro: false, aplicar: () => { JOGADOR.vida = JOGADOR.vidaMax; ui.vida.textContent = Math.round(JOGADOR.vida); } },
+            { nome: 'Alcance +10', icone: '🎯', desc: 'Aumenta alcance em 10', raro: false, aplicar: () => { JOGADOR.alcance += 10; } }
+        ];
+
+        function atualizarEstilos() {
+            const estilos = JOGADOR.estilosAtivos;
+            let nomes = estilos.length === 0 ? 'Normal' : estilos.map(e => e.nome).join(' + ');
+            ui.estilos.textContent = '🎯 ' + nomes;
+
+            const base = { nome: 'Normal', tipo: 'normal', quantidade: 1, anguloEspalhamento: 0, perfurante: false, explosivo: false, danoExtra: 0, cor: '#ffd54f' };
+            const combinado = { ...base };
+            for (const estilo of estilos) {
+                if (estilo.tipo === 'explosivo') combinado.explosivo = true;
+                if (estilo.tipo === 'perfurante') combinado.perfurante = true;
+                if (estilo.tipo === 'rajada') { combinado.tipo = 'rajada'; combinado.rajadaCount = estilo.quantidade || 3; }
+                if (estilo.quantidade && estilo.tipo !== 'rajada') combinado.quantidade += estilo.quantidade - 1;
+                if (estilo.anguloEspalhamento) combinado.anguloEspalhamento += estilo.anguloEspalhamento;
+                if (estilo.danoExtra) combinado.danoExtra += estilo.danoExtra;
+            }
+            JOGADOR.tiroEstilo = combinado;
+        }
+
+        function gerarOpcoes() {
+            const shuffled = [...POOL_UPGRADES].sort(() => Math.random() - 0.5);
+            let selecionados = [];
+            let candidatos = shuffled.slice();
+            const raros = candidatos.filter(u => u.raro);
+            if (raros.length > 0 && Math.random() < 0.4) {
+                const raroEscolhido = raros[Math.floor(Math.random() * raros.length)];
+                selecionados.push(raroEscolhido);
+                candidatos = candidatos.filter(u => u !== raroEscolhido);
+            }
+            while (selecionados.length < 3 && candidatos.length > 0) {
+                const idx = Math.floor(Math.random() * candidatos.length);
+                selecionados.push(candidatos[idx]);
+                candidatos.splice(idx, 1);
+            }
+            return selecionados;
+        }
+
+        function mostrarMenuEscolha() {
+            const opcoes = gerarOpcoes();
+            escolhaAtiva = true;
+            menuEscolhaDiv.style.display = 'flex';
+            opcoesDiv.innerHTML = '';
+            opcoes.forEach((op, idx) => {
+                const div = document.createElement('div');
+                div.className = 'opcao';
+                div.innerHTML = `
+                    <span class="icone">${op.icone}</span>
+                    <div class="nome">${op.nome}</div>
+                    <div class="desc">${op.desc}</div>
+                    <span class="tecla">[${idx + 1}]</span>
+                `;
+                div.addEventListener('click', () => escolherUpgrade(op));
+                opcoesDiv.appendChild(div);
+            });
+            window._opcoesAtuais = opcoes;
+        }
+
+        function escolherUpgrade(op) {
+            if (!escolhaAtiva) return;
+            op.aplicar();
+            menuEscolhaDiv.style.display = 'none';
+            escolhaAtiva = false;
+            ui.dano.textContent = Math.round(JOGADOR.dano * 10) / 10;
+            ui.vida.textContent = Math.round(JOGADOR.vida);
+            setTimeout(() => {
+                if (!gameOver && jogoIniciado) iniciarOnda(ondaAtual);
+            }, 300);
+        }
+
+        // ============================================================
+        //  SISTEMA DE TIRO - ALCANCE AUMENTADO
+        // ============================================================
+        function atirar() {
+            if (cooldownTiro > 0 || JOGADOR.vida <= 0 || escolhaAtiva) return;
+
+            const estilo = JOGADOR.tiroEstilo;
+            const cad = Math.max(2, JOGADOR.cadencia);
+
+            const direcao = new THREE.Vector3(0, 0, -1);
+            direcao.applyQuaternion(camera.quaternion);
+
+            const qtd = estilo.quantidade || 1;
+            const espalhamento = estilo.anguloEspalhamento || 0;
+
+            for (let i = 0; i < qtd; i++) {
+                let angY = 0;
+                if (qtd > 1) {
+                    angY = (i / (qtd - 1) - 0.5) * 2 * Math.max(espalhamento, 0.05);
+                }
+                const angX = (Math.random() - 0.5) * 0.02;
+
+                const dir = new THREE.Vector3(0, 0, -1);
+                dir.applyEuler(new THREE.Euler(angX, angY + (Math.random() - 0.5) * 0.01, 0));
+                dir.applyQuaternion(camera.quaternion);
+                dir.normalize();
+
+                const tiro = {
+                    x: camera.position.x + dir.x * 0.5,
+                    y: camera.position.y + dir.y * 0.5,
+                    z: camera.position.z + dir.z * 0.5,
+                    vx: dir.x * 45, // Velocidade maior = mais alcance
+                    vy: dir.y * 45,
+                    vz: dir.z * 45,
+                    dano: JOGADOR.dano + (estilo.danoExtra || 0),
+                    raio: 0.06,
+                    perfurante: estilo.perfurante || false,
+                    explosivo: estilo.explosivo || false,
+                    cor: estilo.cor || '#ffd54f',
+                    vida: 2.5,
+                    laser: estilo.laser || false,
+                    distanciaPercorrida: 0
+                };
+                tiros.push(tiro);
+            }
+
+            cooldownTiro = cad / 16;
+
+            // Animação da arma
+            armaGroup.position.z = -0.4;
+            setTimeout(() => { armaGroup.position.z = -0.5; }, 100);
+
+            // Efeito de tiro (partículas)
+            for (let i = 0; i < 5; i++) {
+                particulas.push({
+                    x: camera.position.x + direcao.x * 0.8,
+                    y: camera.position.y + direcao.y * 0.8 - 0.1,
+                    z: camera.position.z + direcao.z * 0.8,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    vz: (Math.random() - 0.5) * 0.5 - 1,
+                    vida: 0.3,
+                    cor: 0xffd54f,
+                    raio: 0.02 + Math.random() * 0.03
+                });
+            }
+        }
+
+        // ============================================================
+        //  ATAQUES DO CHEFE
+        // ============================================================
+        function ataqueOndaChoque(chefe) {
+            const raioOnda = 10 + Math.floor(ondaAtual / 2) * 0.5;
+            const forca = 20 + Math.floor(ondaAtual / 4) * 2;
+
+            const dist = distancia(chefe.position.x, chefe.position.z, camera.position.x, camera.position.z);
+            if (dist < raioOnda) {
+                const fator = 1 - (dist / raioOnda);
+                const dano = Math.ceil(forca * fator);
+                aplicarDanoJogador(dano);
+            }
+
+            for (let i = 0; i < 40; i++) {
+                const ang = Math.random() * Math.PI * 2;
+                const distP = Math.random() * raioOnda;
+                particulas.push({
+                    x: chefe.position.x + Math.cos(ang) * distP,
+                    y: 0.3 + Math.random() * 1.5,
+                    z: chefe.position.z + Math.sin(ang) * distP,
+                    vx: Math.cos(ang) * (1 + Math.random() * 2),
+                    vy: Math.random() * 2,
+                    vz: Math.sin(ang) * (1 + Math.random() * 2),
+                    vida: 1.5,
+                    cor: 0xff6f00,
+                    raio: 0.04 + Math.random() * 0.08
+                });
+            }
+        }
+
+        function ataqueProjeteis(chefe) {
+            const qtd = 6 + Math.floor(ondaAtual / 2);
+            const angBase = angulo(chefe.position.x, chefe.position.z, camera.position.x, camera.position.z);
+            const spread = 0.8 + Math.min(0.5, ondaAtual / 30);
+
+            for (let i = 0; i < qtd; i++) {
+                const ang = angBase + (i - (qtd - 1) / 2) * (spread / qtd) + randomEntre(-0.08, 0.08);
+                const vel = 4 + Math.random() * 2.5 + Math.floor(ondaAtual / 10) * 0.5;
+                projeteisChefe.push({
+                    x: chefe.position.x,
+                    y: 0.8,
+                    z: chefe.position.z,
+                    vx: Math.cos(ang) * vel,
+                    vz: Math.sin(ang) * vel,
+                    raio: 0.12 + Math.floor(ondaAtual / 8) * 0.02,
+                    dano: 10 + Math.floor(ondaAtual / 3),
+                    vida: 3,
+                    cor: 0xff6f00
+                });
+            }
+        }
+
+        function ataqueCarga(chefe) {
+            const ang = angulo(chefe.position.x, chefe.position.z, camera.position.x, camera.position.z);
+            const velCarga = 13 + Math.floor(ondaAtual / 4);
+
+            chefe.userData.carregandoCarga = true;
+            chefe.userData.cargaDir = { x: Math.cos(ang), z: Math.sin(ang) };
+            chefe.userData.cargaVelocidade = velCarga;
+            chefe.userData.cargaTempo = 0;
+
+            for (let i = 0; i < 25; i++) {
+                const a = Math.random() * Math.PI * 2;
+                particulas.push({
+                    x: chefe.position.x + Math.cos(a) * 0.5,
+                    y: 0.3 + Math.random() * 1.5,
+                    z: chefe.position.z + Math.sin(a) * 0.5,
+                    vx: Math.cos(a) * (2 + Math.random() * 3),
+                    vy: Math.random() * 3,
+                    vz: Math.sin(a) * (2 + Math.random() * 3),
+                    vida: 0.8,
+                    cor: 0xffab00,
+                    raio: 0.04 + Math.random() * 0.06
+                });
+            }
+        }
+
+        function aplicarDanoJogador(dano) {
+            if (JOGADOR.escudo) {
+                JOGADOR.escudo = false;
+                for (let k = 0; k < 20; k++) {
+                    const a = Math.random() * Math.PI * 2;
+                    particulas.push({
+                        x: camera.position.x,
+                        y: camera.position.y,
+                        z: camera.position.z,
+                        vx: Math.cos(a) * (2 + Math.random() * 4),
+                        vy: Math.random() * 4,
+                        vz: Math.sin(a) * (2 + Math.random() * 4),
+                        vida: 0.7,
+                        cor: 0x7c4dff,
+                        raio: 0.04 + Math.random() * 0.08
+                    });
+                }
+                return;
+            }
+
+            JOGADOR.vida -= dano;
+            if (JOGADOR.vida <= 0) {
+                JOGADOR.vida = 0;
+                gameOver = true;
+                ui.vida.textContent = '0';
+            }
+            ui.vida.textContent = Math.round(JOGADOR.vida);
+
+            document.body.style.backgroundColor = 'rgba(255,0,0,0.1)';
+            setTimeout(() => { document.body.style.backgroundColor = ''; }, 200);
+        }
+
+        // ============================================================
+        //  INICIALIZAÇÃO
+        // ============================================================
+        function iniciarJogo() {
+            jogoIniciado = true;
+            gameOver = false;
+            menuInicialDiv.style.display = 'none';
+
+            // Limpa patos existentes
+            for (const p of patos) {
+                scene.remove(p);
+            }
+            patos = [];
+            tiros = [];
+            particulas = [];
+            projeteisChefe = [];
+
+            ondaAtual = 1;
+            patosDerrotados = 0;
+            entreOndas = false;
+            tempoEntreOndas = 0;
+            tempoJogo = 0;
+            dificuldadeExtra = 0;
+            escolhaAtiva = false;
+            menuEscolhaDiv.style.display = 'none';
+            chefeAtivo = false;
+            chefeSpawnado = false;
+            uiChefe.style.display = 'none';
+
+            JOGADOR.vida = JOGADOR.vidaMax = 100;
+            JOGADOR.dano = 8;
+            JOGADOR.cadencia = 6;
+            JOGADOR.velocidade = 5;
+            JOGADOR.alcance = 50;
+            JOGADOR.escudo = false;
+            JOGADOR.estilosAtivos = [];
+            JOGADOR.tiroEstilo = { nome: 'Normal', tipo: 'normal', quantidade: 1, anguloEspalhamento: 0, perfurante: false, explosivo: false, danoExtra: 0, cor: '#ffd54f' };
+
+            camera.position.set(0, 1.7, 0);
+            pitch = 0;
+            yaw = 0;
+
+            ui.dano.textContent = JOGADOR.dano;
+            ui.vida.textContent = JOGADOR.vida;
+            ui.estilos.textContent = '🎯 Normal';
+
+            iniciarOnda(ondaAtual);
+            canvas.requestPointerLock();
+        }
+
+        // ============================================================
+        //  ATUALIZAÇÃO - OTIMIZADA
+        // ============================================================
+        function atualizar(dt) {
+            if (!jogoIniciado || gameOver || escolhaAtiva) return;
+
+            tempoJogo += dt;
+
+            if (tempoJogo - (window._ultimoAumento || 0) > 15) {
+                window._ultimoAumento = tempoJogo;
+                dificuldadeExtra += 0.5;
+            }
+
+            if (patosRestantes <= 0 && patos.length === 0 && !entreOndas) {
+                entreOndas = true;
+                tempoEntreOndas = 0;
+                chefeAtivo = false;
+                uiChefe.style.display = 'none';
+            }
+
+            if (entreOndas) {
+                tempoEntreOndas += dt;
+                if (tempoEntreOndas >= INTERVALO_ENTRE_ONDAS) {
+                    entreOndas = false;
+                    ondaAtual++;
+                    mostrarMenuEscolha();
+                }
+            }
+
+            // Movimento do jogador
+            const forward = new THREE.Vector3(0, 0, -1);
+            forward.applyQuaternion(camera.quaternion);
+            forward.y = 0;
+            forward.normalize();
+
+            const right = new THREE.Vector3(1, 0, 0);
+            right.applyQuaternion(camera.quaternion);
+            right.y = 0;
+            right.normalize();
+
+            let moveX = 0, moveZ = 0;
+            if (teclas.w) { moveX += forward.x; moveZ += forward.z; }
+            if (teclas.s) { moveX -= forward.x; moveZ -= forward.z; }
+            if (teclas.a) { moveX -= right.x; moveZ -= right.z; }
+            if (teclas.d) { moveX += right.x; moveZ += right.z; }
+
+            const mag = Math.hypot(moveX, moveZ);
+            if (mag > 0) {
+                moveX /= mag;
+                moveZ /= mag;
+                const speed = JOGADOR.velocidade * dt;
+                camera.position.x += moveX * speed;
+                camera.position.z += moveZ * speed;
+            }
+
+            // Atirar
+            if (cooldownTiro > 0) cooldownTiro -= dt;
+            if (teclas.espaco && cooldownTiro <= 0) {
+                atirar();
+            }
+
+            // Animação da arma
+            armaGroup.position.x = 0.3 + (moveX * 0.02);
+            armaGroup.position.y = -0.2 + (moveZ * 0.02);
+
+            // ============================================================
+            //  ATUALIZAR PATOS - OTIMIZADO
+            // ============================================================
+            const alcanceMax = JOGADOR.alcance || 50;
+
+            for (let i = patos.length - 1; i >= 0; i--) {
+                const p = patos[i];
+                const userData = p.userData;
+
+                if (!userData.chefe) {
+                    // Patos normais perseguem
+                    const ang = angulo(p.position.x, p.position.z, camera.position.x, camera.position.z);
+                    const speed = userData.velocidade * dt * 2;
+                    p.position.x += Math.cos(ang) * speed;
+                    p.position.z += Math.sin(ang) * speed;
+                    p.rotation.y = -ang;
+
+                    // Animação de andar (balanço)
+                    userData.fase += dt * 6;
+                    p.position.y = Math.sin(userData.fase) * 0.03;
+                    p.rotation.z = Math.sin(userData.fase * 0.5) * 0.05;
+
+                    // Colisão com jogador
+                    if (distancia(p.position.x, p.position.z, camera.position.x, camera.position.z) < userData.raio + 0.3) {
+                        aplicarDanoJogador(userData.dano);
+                        scene.remove(p);
+                        patos.splice(i, 1);
+                        patosRestantes--;
+                        ui.restante.textContent = patosRestantes;
+                    }
+                } else {
+                    // ============================================================
+                    //  LÓGICA DO CHEFE - OTIMIZADA
+                    // ============================================================
+                    const chefe = p;
+                    const cd = chefe.userData;
+
+                    cd.ataqueCooldown = (cd.ataqueCooldown || 1.5) - dt;
+                    cd.ondaCooldown = (cd.ondaCooldown || 0) - dt;
+                    cd.projetilCooldown = (cd.projetilCooldown || 0) - dt;
+
+                    if (cd.carregandoCarga) {
+                        cd.cargaTempo += dt;
+                        const velCarga = cd.cargaVelocidade || 13;
+                        chefe.position.x += cd.cargaDir.x * velCarga * dt;
+                        chefe.position.z += cd.cargaDir.z * velCarga * dt;
+
+                        if (distancia(chefe.position.x, chefe.position.z, camera.position.x, camera.position.z) < cd.raio + 0.3) {
+                            const danoCarga = 18 + Math.floor(ondaAtual / 2);
+                            aplicarDanoJogador(danoCarga);
+                            cd.carregandoCarga = false;
+                            for (let k = 0; k < 25; k++) {
+                                const a = Math.random() * Math.PI * 2;
+                                particulas.push({
+                                    x: camera.position.x,
+                                    y: camera.position.y,
+                                    z: camera.position.z,
+                                    vx: Math.cos(a) * (2 + Math.random() * 5),
+                                    vy: Math.random() * 4,
+                                    vz: Math.sin(a) * (2 + Math.random() * 5),
+                                    vida: 0.8,
+                                    cor: 0xff1744,
+                                    raio: 0.05 + Math.random() * 0.08
+                                });
+                            }
+                        }
+
+                        if (cd.cargaTempo > 1.2) {
+                            cd.carregandoCarga = false;
+                        }
+                    } else {
+                        const ang = angulo(chefe.position.x, chefe.position.z, camera.position.x, camera.position.z);
+                        const speed = Math.min(cd.velocidade * dt * 2, 3 * dt);
+                        chefe.position.x += Math.cos(ang) * speed;
+                        chefe.position.z += Math.sin(ang) * speed;
+                        chefe.rotation.y = -ang;
+
+                        if (distancia(chefe.position.x, chefe.position.z, camera.position.x, camera.position.z) < cd.raio + 0.3) {
+                            aplicarDanoJogador(cd.dano);
+                            const empurrao = angulo(camera.position.x, camera.position.z, chefe.position.x, chefe.position.z);
+                            chefe.position.x += Math.cos(empurrao) * 2;
+                            chefe.position.z += Math.sin(empurrao) * 2;
+                        }
+
+                        // Decisão de ataque
+                        if (cd.ataqueCooldown <= 0) {
+                            const distJogador = distancia(chefe.position.x, chefe.position.z, camera.position.x, camera.position.z);
+                            const chanceAtaque = Math.min(0.95, 0.6 + dificuldadeExtra * 0.02);
+
+                            if (Math.random() < chanceAtaque) {
+                                let ataqueEscolhido = 'onda';
+                                const rand = Math.random();
+
+                                if (ondaAtual > 10 && rand < 0.45) {
+                                    ataqueEscolhido = 'projetil';
+                                } else if (distJogador < 6 && rand < 0.7) {
+                                    ataqueEscolhido = 'carga';
+                                } else if (distJogador > 10 && rand < 0.6) {
+                                    ataqueEscolhido = 'projetil';
+                                } else {
+                                    const tipos = ['onda', 'projetil', 'carga'];
+                                    ataqueEscolhido = tipos[Math.floor(Math.random() * tipos.length)];
+                                }
+
+                                switch (ataqueEscolhido) {
+                                    case 'onda':
+                                        if (cd.ondaCooldown <= 0) {
+                                            ataqueOndaChoque(chefe);
+                                            cd.ondaCooldown = 2.5 + Math.random() * 1.5;
+                                            cd.ataqueCooldown = 1.8 + Math.random() * 1.2;
+                                            uiChefe.style.display = 'block';
+                                            uiChefe.textContent = '🌊 ONDA DE CHOQUE!';
+                                            setTimeout(() => { if (!gameOver) uiChefe.style.display = 'none'; }, 1500);
+                                        }
+                                        break;
+                                    case 'projetil':
+                                        if (cd.projetilCooldown <= 0) {
+                                            ataqueProjeteis(chefe);
+                                            cd.projetilCooldown = 1.8 + Math.random() * 1.2;
+                                            cd.ataqueCooldown = 1.8 + Math.random() * 1.2;
+                                            uiChefe.style.display = 'block';
+                                            uiChefe.textContent = '💥 CHUVA DE PROJÉTEIS!';
+                                            setTimeout(() => { if (!gameOver) uiChefe.style.display = 'none'; }, 1500);
+                                        }
+                                        break;
+                                    case 'carga':
+                                        if (distJogador < 12 && distJogador > 1) {
+                                            ataqueCarga(chefe);
+                                            cd.ataqueCooldown = 2.5 + Math.random() * 1.5;
+                                            uiChefe.style.display = 'block';
+                                            uiChefe.textContent = '💨 CARGA RÁPIDA!';
+                                            setTimeout(() => { if (!gameOver) uiChefe.style.display = 'none'; }, 1500);
+                                        } else {
+                                            cd.ataqueCooldown = 0.3;
+                                        }
+                                        break;
+                                }
+                            }
+                            if (cd.ataqueCooldown <= 0) cd.ataqueCooldown = 0.8;
+                        }
+                    }
+
+                    // Animação do chefe
+                    cd.pulso = (cd.pulso || 0) + dt * 3;
+                    const escalaPulso = 1 + Math.sin(cd.pulso) * 0.02;
+                    chefe.scale.set(escalaPulso, escalaPulso, escalaPulso);
+
+                    // Aura do chefe
+                    if (chefe.children.length > 0) {
+                        for (const child of chefe.children) {
+                            if (child.userData && child.userData.aura) {
+                                const opacidade = 0.08 + Math.sin(cd.pulso * 2) * 0.04;
+                                child.material.opacity = opacidade;
+                                child.scale.setScalar(1 + Math.sin(cd.pulso) * 0.05);
+                            }
+                        }
+                    }
+
+                    // Morte do chefe
+                    if (cd.vida <= 0) {
+                        scene.remove(chefe);
+                        patos.splice(i, 1);
+                        patosRestantes--;
+                        ui.restante.textContent = patosRestantes;
+                        chefeAtivo = false;
+                        uiChefe.style.display = 'block';
+                        uiChefe.textContent = '✅ PATÃO DERROTADO!';
+                        setTimeout(() => { if (!gameOver) uiChefe.style.display = 'none'; }, 2000);
+                        patosDerrotados++;
+
+                        for (let k = 0; k < 50; k++) {
+                            const a = Math.random() * Math.PI * 2;
+                            particulas.push({
+                                x: chefe.position.x,
+                                y: 0.3 + Math.random() * 1.5,
+                                z: chefe.position.z,
+                                vx: Math.cos(a) * (2 + Math.random() * 6),
+                                vy: Math.random() * 5,
+                                vz: Math.sin(a) * (2 + Math.random() * 6),
+                                vida: 1.5,
+                                cor: 0x8d6e3a,
+                                raio: 0.05 + Math.random() * 0.1
+                            });
+                        }
+                    }
+                }
+            }
+
+            // ============================================================
+            //  ATUALIZAR TIROS - ALCANCE AUMENTADO
+            // ============================================================
+            const alcanceMaxTiro = JOGADOR.alcance || 50;
+
+            for (let i = tiros.length - 1; i >= 0; i--) {
+                const t = tiros[i];
+                t.x += t.vx * dt;
+                t.y += t.vy * dt;
+                t.z += t.vz * dt;
+                t.vida -= dt;
+                t.distanciaPercorrida += Math.hypot(t.vx * dt, t.vy * dt, t.vz * dt);
+
+                if (t.vida <= 0 || t.distanciaPercorrida > alcanceMaxTiro || Math.abs(t.x) > 60 || Math.abs(t.z) > 60) {
+                    tiros.splice(i, 1);
+                    continue;
+                }
+
+                // Colisão com patos
+                let acertou = false;
+                for (let j = patos.length - 1; j >= 0; j--) {
+                    const p = patos[j];
+                    if (distancia(t.x, t.z, p.position.x, p.position.z) < t.raio + p.userData.raio) {
+                        p.userData.vida -= t.dano;
+                        acertou = true;
+
+                        if (t.explosivo) {
+                            for (let k = 0; k < 25; k++) {
+                                const a = Math.random() * Math.PI * 2;
+                                particulas.push({
+                                    x: t.x,
+                                    y: t.y,
+                                    z: t.z,
+                                    vx: Math.cos(a) * (1 + Math.random() * 4),
+                                    vy: Math.random() * 4,
+                                    vz: Math.sin(a) * (1 + Math.random() * 4),
+                                    vida: 0.8,
+                                    cor: 0xff5722,
+                                    raio: 0.05 + Math.random() * 0.1
+                                });
+                            }
+                            for (const outro of patos) {
+                                if (outro === p) continue;
+                                if (distancia(t.x, t.z, outro.position.x, outro.position.z) < 2.5) {
+                                    outro.userData.vida -= t.dano * 0.5;
+                                }
+                            }
+                        }
+
+                        if (p.userData.vida <= 0) {
+                            patosDerrotados++;
+                            patosRestantes--;
+                            ui.restante.textContent = patosRestantes;
+
+                            if (p.userData.chefe) {
+                                chefeAtivo = false;
+                                uiChefe.style.display = 'block';
+                                uiChefe.textContent = '✅ PATÃO DERROTADO!';
+                                setTimeout(() => { if (!gameOver) uiChefe.style.display = 'none'; }, 2000);
+                            }
+
+                            for (let k = 0; k < 15; k++) {
+                                const a = Math.random() * Math.PI * 2;
+                                particulas.push({
+                                    x: p.position.x,
+                                    y: 0.3 + Math.random() * 1.0,
+                                    z: p.position.z,
+                                    vx: Math.cos(a) * (1 + Math.random() * 3),
+                                    vy: Math.random() * 3,
+                                    vz: Math.sin(a) * (1 + Math.random() * 3),
+                                    vida: 0.8,
+                                    cor: p.userData.chefe ? 0x8d6e3a : 0x4a7a3a,
+                                    raio: 0.04 + Math.random() * 0.08
+                                });
+                            }
+
+                            scene.remove(p);
+                            patos.splice(j, 1);
+                        }
+
+                        if (!t.perfurante) break;
+                    }
+                }
+                if (acertou && !t.perfurante) {
+                    tiros.splice(i, 1);
+                } else if (acertou && t.perfurante) {
+                    t.dano *= 0.7;
+                    if (t.dano < 0.5) tiros.splice(i, 1);
+                }
+            }
+
+            // ============================================================
+            //  ATUALIZAR PROJÉTEIS DO CHEFE
+            // ============================================================
+            for (let i = projeteisChefe.length - 1; i >= 0; i--) {
+                const p = projeteisChefe[i];
+                p.x += p.vx * dt;
+                p.z += p.vz * dt;
+                p.vida -= dt;
+
+                if (distancia(p.x, p.z, camera.position.x, camera.position.z) < p.raio + 0.3) {
+                    aplicarDanoJogador(p.dano);
+                    for (let k = 0; k < 12; k++) {
+                        const a = Math.random() * Math.PI * 2;
+                        particulas.push({
+                            x: p.x,
+                            y: 0.3 + Math.random(),
+                            z: p.z,
+                            vx: Math.cos(a) * (1 + Math.random() * 3),
+                            vy: Math.random() * 3,
+                            vz: Math.sin(a) * (1 + Math.random() * 3),
+                            vida: 0.6,
+                            cor: 0xff6f00,
+                            raio: 0.04 + Math.random() * 0.06
+                        });
+                    }
+                    projeteisChefe.splice(i, 1);
+                    continue;
+                }
+
+                if (p.vida <= 0 || Math.abs(p.x) > 60 || Math.abs(p.z) > 60) {
+                    projeteisChefe.splice(i, 1);
+                }
+            }
+
+            // ============================================================
+            //  ATUALIZAR PARTÍCULAS
+            // ============================================================
+            for (let i = particulas.length - 1; i >= 0; i--) {
+                const p = particulas[i];
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.z += p.vz * dt;
+                p.vida -= dt;
+                p.vy -= dt * 2;
+                if (p.vida <= 0) {
+                    particulas.splice(i, 1);
+                }
+            }
+
+            // ============================================================
+            //  REGENERAÇÃO DE VIDA
+            // ============================================================
+            if (JOGADOR.vida < JOGADOR.vidaMax && !gameOver) {
+                JOGADOR.vida = Math.min(JOGADOR.vidaMax, JOGADOR.vida + 0.1 * dt);
+                ui.vida.textContent = Math.round(JOGADOR.vida);
+            }
+
+            // ============================================================
+            //  UI
+            // ============================================================
+            ui.dano.textContent = Math.round(JOGADOR.dano * 10) / 10;
+            ui.vida.textContent = Math.round(JOGADOR.vida);
+
+            if (chefeAtivo) {
+                const chefe = patos.find(p => p.userData.chefe);
+                if (chefe) {
+                    const vidaPercent = Math.round((chefe.userData.vida / chefe.userData.vidaMax) * 100);
+                    uiChefe.style.display = 'block';
+                    uiChefe.textContent = `👑 PATÃO: ${vidaPercent}%`;
+                }
+            }
+
+            if (JOGADOR.vida <= 0) {
+                gameOver = true;
+                document.body.style.backgroundColor = 'rgba(255,0,0,0.2)';
+            }
+        }
+
+        // ============================================================
+        //  RENDERIZAÇÃO - OTIMIZADA
+        // ============================================================
+        function renderizar() {
+            // Remove partículas antigas
+            const toRemove = [];
+            scene.children.forEach(child => {
+                if (child.userData && child.userData.isParticula) {
+                    toRemove.push(child);
+                }
+            });
+            toRemove.forEach(child => scene.remove(child));
+
+            // Cria partículas 3D (limitado para performance)
+            const maxParticulas = 100;
+            let count = 0;
+            for (const p of particulas) {
+                if (count > maxParticulas) break;
+                const geo = new THREE.SphereGeometry(p.raio, 4, 4);
+                const mat = new THREE.MeshBasicMaterial({
+                    color: p.cor,
+                    transparent: true,
+                    opacity: Math.min(1, p.vida * 2),
+                    blending: THREE.AdditiveBlending
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(p.x, p.y, p.z);
+                mesh.userData.isParticula = true;
+                scene.add(mesh);
+                count++;
+            }
+
+            // Cria projéteis do chefe 3D
+            for (const p of projeteisChefe) {
+                const geo = new THREE.SphereGeometry(p.raio, 5, 5);
+                const mat = new THREE.MeshBasicMaterial({
+                    color: p.cor,
+                    transparent: true,
+                    opacity: 0.9,
+                    emissive: p.cor,
+                    emissiveIntensity: 0.3
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(p.x, p.y, p.z);
+                mesh.userData.isParticula = true;
+                scene.add(mesh);
+            }
+
+            // Cria tiros 3D
+            for (const t of tiros) {
+                const geo = new THREE.SphereGeometry(t.raio, 4, 4);
+                const mat = new THREE.MeshBasicMaterial({
+                    color: 0xffd54f,
+                    transparent: true,
+                    opacity: 0.9,
+                    blending: THREE.AdditiveBlending
+                });
+                const mesh = new THREE.Mesh(geo, mat);
+                mesh.position.set(t.x, t.y, t.z);
+                mesh.userData.isParticula = true;
+                scene.add(mesh);
+            }
+
+            renderer.render(scene, camera);
+        }
+
+        // ============================================================
+        //  LOOP PRINCIPAL
+        // ============================================================
+        let ultimoTempo = 0;
+
+        function loop(timestamp) {
+            const dt = Math.min((timestamp - ultimoTempo) / 1000, 0.05);
+            ultimoTempo = timestamp;
+
+            atualizar(dt);
+            renderizar();
+
+            requestAnimationFrame(loop);
+        }
+
+        // ============================================================
+        //  EVENTOS
+        // ============================================================
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            if (key === 'w' || key === 'a' || key === 's' || key === 'd') {
+                teclas[key] = true;
+                e.preventDefault();
+            }
+            if (key === ' ') {
+                teclas.espaco = true;
+                e.preventDefault();
+                if (jogoIniciado && !gameOver && !escolhaAtiva) atirar();
+            }
+
+            if (escolhaAtiva) {
+                const num = parseInt(key);
+                if (num >= 1 && num <= 3 && window._opcoesAtuais && window._opcoesAtuais[num - 1]) {
+                    escolherUpgrade(window._opcoesAtuais[num - 1]);
+                }
+            }
+
+            if (key === 'r' && gameOver) {
+                iniciarJogo();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            const key = e.key.toLowerCase();
+            if (key === 'w' || key === 'a' || key === 's' || key === 'd') {
+                teclas[key] = false;
+            }
+            if (key === ' ') {
+                teclas.espaco = false;
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (document.pointerLockElement === canvas) {
+                const sensitivity = 0.002;
+                yaw -= e.movementX * sensitivity;
+                pitch -= e.movementY * sensitivity;
+                pitch = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, pitch));
+
+                camera.rotation.order = 'YXZ';
+                camera.rotation.y = yaw;
+                camera.rotation.x = pitch;
+            }
+        });
+
+        canvas.addEventListener('click', () => {
+            if (jogoIniciado && !gameOver && !escolhaAtiva) {
+                canvas.requestPointerLock();
+                atirar();
+            }
+        });
+
+        canvas.addEventListener('mousedown', (e) => {
+            if (e.button === 0 && jogoIniciado && !gameOver && document.pointerLockElement === canvas && !escolhaAtiva) {
+                atirar();
+            }
+        });
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        btnIniciar.addEventListener('click', iniciarJogo);
+        btnInstrucoes.addEventListener('click', () => {
+            const texto = document.getElementById('instrucoesText');
+            texto.style.transition = 'opacity 0.3s';
+            if (texto.style.opacity === '0.2') {
+                texto.style.opacity = '1';
+            } else {
+                texto.style.opacity = '0.2';
+                setTimeout(() => texto.style.opacity = '1', 1500);
+            }
+        });
+
+        // ============================================================
+        //  INICIALIZAR
+        // ============================================================
+        menuInicialDiv.style.display = 'flex';
+        loop(0);
+    </script>
+</body>
+
+</html>
